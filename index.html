@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#15803d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Adilingo1" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <title>Adilingo1 — MI Al Hikmah</title>
+  <style>
+    :root {
+      --card: #ffffff;
+      --ink: #0f291e;
+      --muted: #4b6b5a;
+      --green: #16a34a;
+      --green-dark: #14532d;
+      --red: #dc2626;
+      --border: #bbf7d0;
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: linear-gradient(180deg, #dcfce7 0%, #e8f5e9 50%, #cbead2 100%);
+      min-height: 100dvh; color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    body { padding-bottom: 92px; }
+    .app { width: 100%; max-width: 460px; margin: 0 auto; min-height: 100dvh; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 25;
+      background: linear-gradient(135deg, #14532d 0%, #16a34a 100%);
+      color: #fff; padding: 11px 15px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      box-shadow: 0 4px 14px rgba(20, 83, 45, 0.22);
+    }
+    .brand strong { display: block; font-size: 16px; }
+    .brand span { display: block; font-size: 11px; opacity: 0.92; }
+    .stats { display: flex; gap: 6px; font-weight: 800; font-size: 12px; }
+    .pill {
+      background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35);
+      color: #fff; padding: 4px 9px; border-radius: 999px; white-space: nowrap;
+    }
+    .progress-wrap { background: rgba(20, 83, 45, 0.16); height: 7px; width: 100%; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #4ade80, #a3e635); transition: width 0.35s ease; }
+
+    main { padding: 12px 14px 8px; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .card {
+      background: var(--card); border: 1.5px solid var(--border); border-bottom: 4px solid #86efac;
+      border-radius: var(--radius); padding: 16px; margin-bottom: 12px;
+      box-shadow: 0 6px 18px rgba(21, 128, 61, 0.08);
+    }
+    .screen-card { min-height: calc(100dvh - 180px); display: flex; flex-direction: column; justify-content: space-between; }
+
+    .search-row { display: flex; gap: 8px; margin-bottom: 9px; }
+    .search-box {
+      flex: 1; padding: 10px 13px; border-radius: 14px; border: 2px solid #86efac;
+      font-size: 13.5px; background: #fff; color: var(--ink); outline: none;
+    }
+    .chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      border: 1.5px solid #86efac; background: #f0fdf4; color: var(--green-dark);
+      border-radius: 999px; padding: 6px 12px; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .chip.active { background: var(--green); border-color: var(--green-dark); color: #fff; }
+
+    .verb-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .tag { font-size: 11px; font-weight: 800; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: #dcfce7; color: #166534; }
+    .tag.reg { background: #e0f2fe; color: #0369a1; }
+    .time-badge { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+
+    .v-forms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin: 8px 0; }
+    .v-box { background: #f0fdf4; border: 1.5px solid #bbf7d0; border-radius: 14px; padding: 10px 5px; text-align: center; }
+    .v-box small { display: block; font-size: 10px; color: var(--muted); font-weight: 800; }
+    .v-box strong { font-size: 16px; color: var(--ink); }
+    .v-box.highlight { background: #16a34a; border-color: #14532d; }
+    .v-box.highlight small { color: #dcfce7; }
+    .v-box.highlight strong { color: #fff; }
+
+    .ipa { font-size: 12px; color: var(--muted); margin: 4px 0 6px; }
+    .meaning { font-size: 16px; font-weight: 800; margin-bottom: 9px; color: var(--green-dark); }
+    .example { background: #f0fdf4; border-left: 4px solid var(--green); padding: 11px 12px; border-radius: 12px; font-size: 13.5px; margin-bottom: 10px; }
+    .example em { color: var(--muted); font-style: normal; display: block; margin-top: 4px; font-size: 12px; }
+
+    .btn { width: 100%; border: none; border-radius: 14px; padding: 12px 14px; font-size: 13.5px; font-weight: 800; cursor: pointer; }
+    .btn:active { transform: translateY(2px); }
+    .btn-green { background: var(--green); color: #fff; box-shadow: 0 4px 0 var(--green-dark); }
+    .btn-outline { background: #f0fdf4; color: var(--green-dark); border: 1.5px solid #86efac; box-shadow: 0 3px 0 #86efac; }
+    .row-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .nav-step-row { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; margin-top: 10px; }
+
+    .q-prompt { font-size: 16.5px; font-weight: 800; margin: 10px 0 12px; line-height: 1.35; }
+    .options { display: grid; gap: 8px; }
+    .opt { text-align: left; background: #f8fff9; border: 2px solid #bbf7d0; border-bottom-width: 4px; border-radius: 14px; padding: 12px 13px; font-size: 14.5px; font-weight: 700; color: var(--ink); cursor: pointer; }
+    .opt.correct { background: #dcfce7; border-color: var(--green); color: var(--green-dark); }
+    .opt.wrong { background: #fee2e2; border-color: var(--red); color: #991b1b; }
+
+    .sentence-slot {
+      min-height: 58px; background: #f0fdf4; border: 2px dashed #86efac; border-radius: 14px;
+      padding: 10px; display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; align-items: center;
+    }
+    .word-bank { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+    .word-chip {
+      background: #fff; border: 2px solid #86efac; border-bottom-width: 3px; color: var(--green-dark);
+      border-radius: 12px; padding: 8px 11px; font-size: 13.5px; font-weight: 800; cursor: pointer;
+    }
+    .word-chip.used { opacity: 0.35; pointer-events: none; }
+
+    .feedback { margin-top: 11px; padding: 12px; border-radius: 12px; font-size: 13px; font-weight: 700; display: none; line-height: 1.45; }
+    .feedback.show { display: block; }
+    .feedback.ok { background: #dcfce7; color: #14532d; }
+    .feedback.no { background: #fee2e2; color: #991b1b; }
+
+    .reward-box { text-align: center; padding: 10px 4px; }
+    .reward-badge {
+      width: 104px; height: 104px; margin: 0 auto 10px; border-radius: 28px;
+      background: linear-gradient(145deg, #16a34a, #4ade80);
+      display: flex; align-items: center; justify-content: center; font-size: 52px;
+      box-shadow: 0 10px 24px rgba(22, 163, 74, 0.32);
+      animation: reward-pop 0.6s ease;
+    }
+    @keyframes reward-pop {
+      0% { transform: scale(0.5) rotate(-8deg); opacity: 0; }
+      70% { transform: scale(1.08) rotate(3deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .score-big { font-size: 38px; font-weight: 900; color: var(--green-dark); margin: 4px 0; }
+
+    .time-card { background: #f0fdf4; border: 1.5px solid #bbf7d0; border-radius: 14px; padding: 11px 12px; margin-bottom: 9px; }
+    .time-card strong { color: var(--green-dark); font-size: 14px; }
+    .time-card span { float: right; font-size: 12px; font-weight: 800; color: #854d0e; background: #fef9c3; padding: 2px 8px; border-radius: 999px; }
+    .time-card em { display: block; font-style: normal; font-size: 12.5px; margin-top: 5px; }
+    .time-card small { display: block; color: var(--muted); font-size: 11.5px; }
+
+    .bottom-dock {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 460px; z-index: 40;
+      box-shadow: 0 -6px 18px rgba(20, 83, 45, 0.16);
+    }
+    .bottom-nav {
+      background: #ffffff; border-top: 2px solid #bbf7d0;
+      display: grid; grid-template-columns: repeat(3, 1fr); padding: 6px;
+    }
+    .nav-btn {
+      background: none; border: none; font-weight: 800; font-size: 12px;
+      color: var(--muted); padding: 6px; border-radius: 12px; cursor: pointer;
+    }
+    .nav-btn.active { color: #fff; background: var(--green); }
+    .marquee-bar {
+      background: linear-gradient(90deg, #14532d, #15803d, #14532d);
+      color: #ecfdf5; overflow: hidden; white-space: nowrap;
+      padding: 6px 0; font-size: 12px; font-weight: 700;
+    }
+    .marquee-track { display: inline-block; padding-left: 100%; animation: marquee-scroll 18s linear infinite; }
+    @keyframes marquee-scroll { 0% { transform: translateX(0%); } 100% { transform: translateX(-100%); } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <strong>🌿 Adilingo1</strong>
+        <span>MI Al Hikmah · Simple Past</span>
+      </div>
+      <div class="stats">
+        <div class="pill">🔥 <span id="streakCount">0</span></div>
+        <div class="pill">⚡ <span id="xpCount">0</span> XP</div>
+      </div>
+    </header>
+    <div class="progress-wrap"><div class="progress-fill" id="progressBar"></div></div>
+
+    <main>
+      <!-- VIEW 1: 1 KARTU PER LAYAR + NEXT -->
+      <section id="view-learn" class="view active">
+        <div class="search-row">
+          <input id="searchInput" class="search-box" type="text" placeholder="Cari kata (go, went, kemarin)..." oninput="onSearch()" />
+          <button class="chip" onclick="installPromptOrGuide()" style="padding:0 12px;">📲 Instal</button>
+        </div>
+        <div class="chips">
+          <button class="chip active" onclick="setFilter('all', this)">Semua</button>
+          <button class="chip" onclick="setFilter('irregular', this)">Irregular</button>
+          <button class="chip" onclick="setFilter('same3', this)">V1=V2=V3</button>
+          <button class="chip" onclick="setFilter('regular', this)">Regular</button>
+        </div>
+
+        <div class="card screen-card" id="singleVerbCard"></div>
+      </section>
+
+      <!-- VIEW 2: 30 SOAL LATIHAN + REWARD MUSIK -->
+      <section id="view-quiz" class="view">
+        <div class="card screen-card" id="quizCard"></div>
+      </section>
+
+      <!-- VIEW 3: KETERANGAN WAKTU LAMPAU -->
+      <section id="view-time" class="view">
+        <div class="card">
+          <h2 style="margin:0 0 6px;font-size:17px;color:var(--green-dark);">🕒 Keterangan Waktu Simple Past</h2>
+          <p style="margin:0 0 12px;font-size:12.5px;color:var(--muted);">Setiap memakai <b>Verb 2</b>, sertakan penanda waktu lampau agar kalimatnya jelas.</p>
+          <div id="timeList"></div>
+          <button class="btn btn-green" style="margin-top:8px;" onclick="switchTab('quiz')">Latihan 30 Soal Sekarang →</button>
+        </div>
+      </section>
+    </main>
+
+    <div class="bottom-dock">
+      <nav class="bottom-nav">
+        <button class="nav-btn active" id="nav-learn" onclick="switchTab('learn')">📚 Kartu Verb</button>
+        <button class="nav-btn" id="nav-quiz" onclick="switchTab('quiz')">🎮 30 Soal</button>
+        <button class="nav-btn" id="nav-time" onclick="switchTab('time')">🕒 Waktu</button>
+      </nav>
+      <div class="marquee-bar">
+        <div class="marquee-track">
+          💚 Semangat terus ya Adibah! Sedikit demi sedikit menghafal Irregular Verb di Adilingo1 pasti jadi juara di MI Al Hikmah · Dengarkan, susun, dan ulangi setiap hari! 🌟
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const VERBS = [{"v1": "go", "v2": "went", "v3": "gone", "type": "irregular", "ipa": "goʊ · went · gɔːn", "id": "pergi", "tf": "yesterday", "ex": "Adibah went to MI Al Hikmah yesterday.", "exId": "Adibah pergi ke MI Al Hikmah kemarin."}, {"v1": "eat", "v2": "ate", "v3": "eaten", "type": "irregular", "ipa": "iːt · eɪt / et · ˈiːtən", "id": "makan", "tf": "this morning", "ex": "She ate fried rice this morning.", "exId": "Dia makan nasi goreng pagi ini."}, {"v1": "drink", "v2": "drank", "v3": "drunk", "type": "irregular", "ipa": "drɪŋk · dræŋk · drʌŋk", "id": "minum", "tf": "last night", "ex": "He drank warm milk last night.", "exId": "Dia minum susu hangat tadi malam."}, {"v1": "see", "v2": "saw", "v3": "seen", "type": "irregular", "ipa": "siː · sɔː · siːn", "id": "melihat", "tf": "two days ago", "ex": "We saw a big bird two days ago.", "exId": "Kami melihat burung besar dua hari yang lalu."}, {"v1": "write", "v2": "wrote", "v3": "written", "type": "irregular", "ipa": "raɪt · roʊt · ˈrɪtən", "id": "menulis", "tf": "yesterday afternoon", "ex": "Adibah wrote a short story yesterday afternoon.", "exId": "Adibah menulis cerita pendek kemarin sore."}, {"v1": "take", "v2": "took", "v3": "taken", "type": "irregular", "ipa": "teɪk · tʊk · ˈteɪkən", "id": "mengambil / naik", "tf": "this morning", "ex": "They took the bus this morning.", "exId": "Mereka naik bus pagi ini."}, {"v1": "give", "v2": "gave", "v3": "given", "type": "irregular", "ipa": "ɡɪv · ɡeɪv · ˈɡɪvən", "id": "memberi", "tf": "last week", "ex": "Mom gave me a book last week.", "exId": "Ibu memberiku buku minggu lalu."}, {"v1": "do", "v2": "did", "v3": "done", "type": "irregular", "ipa": "duː · dɪd · dʌn", "id": "mengerjakan", "tf": "last night", "ex": "I did my homework last night.", "exId": "Aku mengerjakan PR-ku tadi malam."}, {"v1": "speak", "v2": "spoke", "v3": "spoken", "type": "irregular", "ipa": "spiːk · spoʊk · ˈspoʊkən", "id": "berbicara", "tf": "in class yesterday", "ex": "The teacher spoke slowly in class yesterday.", "exId": "Guru berbicara pelan di kelas kemarin."}, {"v1": "sing", "v2": "sang", "v3": "sung", "type": "irregular", "ipa": "sɪŋ · sæŋ · sʌŋ", "id": "menyanyi", "tf": "last Friday", "ex": "Adibah sang a nasheed last Friday.", "exId": "Adibah menyanyikan nasyid Jumat lalu."}, {"v1": "swim", "v2": "swam", "v3": "swum", "type": "irregular", "ipa": "swɪm · swæm · swʌm", "id": "berenang", "tf": "last Sunday", "ex": "We swam on last Sunday.", "exId": "Kami berenang hari Minggu lalu."}, {"v1": "come", "v2": "came", "v3": "come", "type": "irregular", "ipa": "kʌm · keɪm · kʌm", "id": "datang", "tf": "this morning", "ex": "Ahmad came early this morning.", "exId": "Ahmad datang lebih awal pagi ini."}, {"v1": "run", "v2": "ran", "v3": "run", "type": "irregular", "ipa": "rʌn · ræn · rʌn", "id": "berlari", "tf": "yesterday morning", "ex": "The boys ran fast yesterday morning.", "exId": "Anak-anak itu berlari cepat kemarin pagi."}, {"v1": "begin", "v2": "began", "v3": "begun", "type": "irregular", "ipa": "bɪˈɡɪn · bɪˈɡæn · bɪˈɡʌn", "id": "memulai", "tf": "at seven yesterday", "ex": "Class began at seven yesterday.", "exId": "Kelas dimulai jam tujuh kemarin."}, {"v1": "break", "v2": "broke", "v3": "broken", "type": "irregular", "ipa": "breɪk · broʊk · ˈbroʊkən", "id": "memecahkan / rusak", "tf": "two days ago", "ex": "He broke the ruler two days ago.", "exId": "Dia mematahkan penggaris dua hari lalu."}, {"v1": "choose", "v2": "chose", "v3": "chosen", "type": "irregular", "ipa": "tʃuːz · tʃoʊz · ˈtʃoʊzən", "id": "memilih", "tf": "last month", "ex": "Adibah chose the green bag last month.", "exId": "Adibah memilih tas hijau bulan lalu."}, {"v1": "drive", "v2": "drove", "v3": "driven", "type": "irregular", "ipa": "draɪv · droʊv · ˈdrɪvən", "id": "menyetir", "tf": "yesterday", "ex": "Dad drove to town yesterday.", "exId": "Ayah menyetir ke kota kemarin."}, {"v1": "fall", "v2": "fell", "v3": "fallen", "type": "irregular", "ipa": "fɔːl · fel · ˈfɔːlən", "id": "jatuh", "tf": "this morning", "ex": "The apple fell down this morning.", "exId": "Apel itu jatuh ke bawah pagi ini."}, {"v1": "fly", "v2": "flew", "v3": "flown", "type": "irregular", "ipa": "flaɪ · fluː · floʊn", "id": "terbang", "tf": "last week", "ex": "Birds flew south last week.", "exId": "Burung-burung terbang ke selatan minggu lalu."}, {"v1": "forget", "v2": "forgot", "v3": "forgotten", "type": "irregular", "ipa": "fərˈɡet · fərˈɡɒt · fərˈɡɒtən", "id": "lupa", "tf": "yesterday", "ex": "I forgot my pen yesterday.", "exId": "Aku lupa pulpenku kemarin."}, {"v1": "grow", "v2": "grew", "v3": "grown", "type": "irregular", "ipa": "ɡroʊ · ɡruː · ɡroʊn", "id": "tumbuh", "tf": "last year", "ex": "The plant grew tall last year.", "exId": "Tanaman itu tumbuh tinggi tahun lalu."}, {"v1": "know", "v2": "knew", "v3": "known", "type": "irregular", "ipa": "noʊ · njuː · noʊn", "id": "tahu / mengenal", "tf": "yesterday", "ex": "She knew the answer yesterday.", "exId": "Dia tahu jawabannya kemarin."}, {"v1": "ride", "v2": "rode", "v3": "ridden", "type": "irregular", "ipa": "raɪd · roʊd · ˈrɪdən", "id": "mengendarai", "tf": "last Sunday", "ex": "I rode my bicycle last Sunday.", "exId": "Aku mengendarai sepedaku Minggu lalu."}, {"v1": "ring", "v2": "rang", "v3": "rung", "type": "irregular", "ipa": "rɪŋ · ræŋ · rʌŋ", "id": "berdering", "tf": "ten minutes ago", "ex": "The bell rang loudly ten minutes ago.", "exId": "Bel berdering keras sepuluh menit lalu."}, {"v1": "rise", "v2": "rose", "v3": "risen", "type": "irregular", "ipa": "raɪz · roʊz · ˈrɪzən", "id": "terbit / naik", "tf": "this morning", "ex": "The sun rose at five this morning.", "exId": "Matahari terbit jam lima pagi ini."}, {"v1": "show", "v2": "showed", "v3": "shown", "type": "irregular", "ipa": "ʃoʊ · ʃoʊd · ʃoʊn", "id": "menunjukkan", "tf": "yesterday", "ex": "Teacher showed a map yesterday.", "exId": "Guru menunjukkan peta kemarin."}, {"v1": "steal", "v2": "stole", "v3": "stolen", "type": "irregular", "ipa": "stiːl · stoʊl · ˈstoʊlən", "id": "mencuri", "tf": "last night", "ex": "Someone stole the bike last night.", "exId": "Seseorang mencuri sepeda tadi malam."}, {"v1": "throw", "v2": "threw", "v3": "thrown", "type": "irregular", "ipa": "θroʊ · θruː · θroʊn", "id": "melempar", "tf": "yesterday afternoon", "ex": "He threw the ball yesterday afternoon.", "exId": "Dia melempar bola kemarin sore."}, {"v1": "wake", "v2": "woke", "v3": "woken", "type": "irregular", "ipa": "weɪk · woʊk · ˈwoʊkən", "id": "bangun", "tf": "this morning", "ex": "Adibah woke up at 4:30 this morning.", "exId": "Adibah bangun jam 04.30 pagi ini."}, {"v1": "wear", "v2": "wore", "v3": "worn", "type": "irregular", "ipa": "weər · wɔːr · wɔːrn", "id": "memakai (baju)", "tf": "yesterday", "ex": "She wore a white uniform yesterday.", "exId": "Dia memakai seragam putih kemarin."}, {"v1": "draw", "v2": "drew", "v3": "drawn", "type": "irregular", "ipa": "drɔː · druː · drɔːn", "id": "menggambar", "tf": "last Saturday", "ex": "Adibah drew a mosque last Saturday.", "exId": "Adibah menggambar masjid Sabtu lalu."}, {"v1": "hide", "v2": "hid", "v3": "hidden", "type": "irregular", "ipa": "haɪd · hɪd · ˈhɪdən", "id": "bersembunyi", "tf": "an hour ago", "ex": "The cat hid under sofa an hour ago.", "exId": "Kucing bersembunyi di bawah sofa satu jam lalu."}, {"v1": "bite", "v2": "bit", "v3": "bitten", "type": "irregular", "ipa": "baɪt · bɪt · ˈbɪtən", "id": "menggigit", "tf": "yesterday", "ex": "The ant bit my hand yesterday.", "exId": "Semut menggigit tanganku kemarin."}, {"v1": "blow", "v2": "blew", "v3": "blown", "type": "irregular", "ipa": "bloʊ · bluː · bloʊn", "id": "meniup", "tf": "last night", "ex": "Wind blew strongly last night.", "exId": "Angin bertiup kencang tadi malam."}, {"v1": "tear", "v2": "tore", "v3": "torn", "type": "irregular", "ipa": "teər · tɔːr · tɔːrn", "id": "merobek", "tf": "two days ago", "ex": "He tore the paper two days ago.", "exId": "Dia merobek kertas dua hari lalu."}, {"v1": "swear", "v2": "swore", "v3": "sworn", "type": "irregular", "ipa": "sweər · swɔːr · swɔːrn", "id": "bersumpah / berjanji", "tf": "last week", "ex": "They swore to help last week.", "exId": "Mereka berjanji membantu minggu lalu."}, {"v1": "forgive", "v2": "forgave", "v3": "forgiven", "type": "irregular", "ipa": "fərˈɡɪv · fərˈɡeɪv · fərˈɡɪvən", "id": "memaafkan", "tf": "yesterday", "ex": "She forgave her friend yesterday.", "exId": "Dia memaafkan temannya kemarin."}, {"v1": "freeze", "v2": "froze", "v3": "frozen", "type": "irregular", "ipa": "friːz · froʊz · ˈfroʊzən", "id": "membeku", "tf": "last winter", "ex": "Water froze in last winter.", "exId": "Air membeku saat musim dingin lalu."}, {"v1": "shake", "v2": "shook", "v3": "shaken", "type": "irregular", "ipa": "ʃeɪk · ʃʊk · ˈʃeɪkən", "id": "bersalaman", "tf": "this morning", "ex": "We shook hands this morning.", "exId": "Kami bersalaman pagi ini."}, {"v1": "sink", "v2": "sank", "v3": "sunk", "type": "irregular", "ipa": "sɪŋk · sæŋk · sʌŋk", "id": "tenggelam", "tf": "last month", "ex": "The boat sank slowly last month.", "exId": "Perahu tenggelam perlahan bulan lalu."}, {"v1": "buy", "v2": "bought", "v3": "bought", "type": "irregular", "ipa": "baɪ · bɔːt · bɔːt", "id": "membeli", "tf": "yesterday", "ex": "Father bought apples yesterday.", "exId": "Ayah membeli apel kemarin."}, {"v1": "bring", "v2": "brought", "v3": "brought", "type": "irregular", "ipa": "brɪŋ · brɔːt · brɔːt", "id": "membawa", "tf": "this morning", "ex": "Adibah brought her pencil case this morning.", "exId": "Adibah membawa kotak pensilnya pagi ini."}, {"v1": "sleep", "v2": "slept", "v3": "slept", "type": "irregular", "ipa": "sliːp · slept · slept", "id": "tidur", "tf": "last night", "ex": "He slept at nine last night.", "exId": "Dia tidur jam sembilan tadi malam."}, {"v1": "make", "v2": "made", "v3": "made", "type": "irregular", "ipa": "meɪk · meɪd · meɪd", "id": "membuat", "tf": "yesterday", "ex": "Sister made a cake yesterday.", "exId": "Kakak membuat kue kemarin."}, {"v1": "have", "v2": "had", "v3": "had", "type": "irregular", "ipa": "hæv · hæd · hæd", "id": "mempunyai", "tf": "last week", "ex": "We had an English test last week.", "exId": "Kami ada tes Bahasa Inggris minggu lalu."}, {"v1": "meet", "v2": "met", "v3": "met", "type": "irregular", "ipa": "miːt · met · met", "id": "bertemu", "tf": "yesterday", "ex": "I met my friend yesterday.", "exId": "Aku bertemu temanku kemarin."}, {"v1": "find", "v2": "found", "v3": "found", "type": "irregular", "ipa": "faɪnd · faʊnd · faʊnd", "id": "menemukan", "tf": "this morning", "ex": "She found her key this morning.", "exId": "Dia menemukan kuncinya pagi ini."}, {"v1": "hear", "v2": "heard", "v3": "heard", "type": "irregular", "ipa": "hɪər · hɜːrd · hɜːrd", "id": "mendengar", "tf": "last night", "ex": "I heard a good story last night.", "exId": "Aku mendengar cerita bagus tadi malam."}, {"v1": "tell", "v2": "told", "v3": "told", "type": "irregular", "ipa": "tel · toʊld · toʊld", "id": "memberitahu", "tf": "yesterday", "ex": "Mom told me the truth yesterday.", "exId": "Ibu memberitahuku kebenaran kemarin."}, {"v1": "sit", "v2": "sat", "v3": "sat", "type": "irregular", "ipa": "sɪt · sæt · sæt", "id": "duduk", "tf": "in class yesterday", "ex": "We sat in front in class yesterday.", "exId": "Kami duduk di depan di kelas kemarin."}, {"v1": "stand", "v2": "stood", "v3": "stood", "type": "irregular", "ipa": "stænd · stʊd · stʊd", "id": "berdiri", "tf": "this morning", "ex": "They stood in line this morning.", "exId": "Mereka berdiri berbaris pagi ini."}, {"v1": "teach", "v2": "taught", "v3": "taught", "type": "irregular", "ipa": "tiːtʃ · tɔːt · tɔːt", "id": "mengajar", "tf": "last Monday", "ex": "Ustadz taught fiqh last Monday.", "exId": "Ustadz mengajar fikih Senin lalu."}, {"v1": "think", "v2": "thought", "v3": "thought", "type": "irregular", "ipa": "θɪŋk · θɔːt · θɔːt", "id": "berpikir", "tf": "yesterday", "ex": "I thought it was easy yesterday.", "exId": "Kupikir itu mudah kemarin."}, {"v1": "catch", "v2": "caught", "v3": "caught", "type": "irregular", "ipa": "kætʃ · kɔːt · kɔːt", "id": "menangkap", "tf": "yesterday afternoon", "ex": "He caught the ball yesterday afternoon.", "exId": "Dia menangkap bola kemarin sore."}, {"v1": "feel", "v2": "felt", "v3": "felt", "type": "irregular", "ipa": "fiːl · felt · felt", "id": "merasa", "tf": "today", "ex": "Adibah felt happy today.", "exId": "Adibah merasa senang hari ini."}, {"v1": "keep", "v2": "kept", "v3": "kept", "type": "irregular", "ipa": "kiːp · kept · kept", "id": "menyimpan / menjaga", "tf": "last night", "ex": "She kept her diary last night.", "exId": "Dia menyimpan buku hariannya tadi malam."}, {"v1": "leave", "v2": "left", "v3": "left", "type": "irregular", "ipa": "liːv · left · left", "id": "berangkat", "tf": "this morning", "ex": "We left at six this morning.", "exId": "Kami berangkat jam enam pagi ini."}, {"v1": "lose", "v2": "lost", "v3": "lost", "type": "irregular", "ipa": "luːz · lɒst · lɒst", "id": "kehilangan", "tf": "yesterday", "ex": "He lost his eraser yesterday.", "exId": "Dia kehilangan penghapusnya kemarin."}, {"v1": "send", "v2": "sent", "v3": "sent", "type": "irregular", "ipa": "send · sent · sent", "id": "mengirim", "tf": "an hour ago", "ex": "I sent a message an hour ago.", "exId": "Aku mengirim pesan satu jam lalu."}, {"v1": "win", "v2": "won", "v3": "won", "type": "irregular", "ipa": "wɪn · wʌn · wʌn", "id": "menang", "tf": "last week", "ex": "Our team won last week.", "exId": "Tim kami menang minggu lalu."}, {"v1": "build", "v2": "built", "v3": "built", "type": "irregular", "ipa": "bɪld · bɪlt · bɪlt", "id": "membangun", "tf": "last year", "ex": "They built a library last year.", "exId": "Mereka membangun perpustakaan tahun lalu."}, {"v1": "pay", "v2": "paid", "v3": "paid", "type": "irregular", "ipa": "peɪ · peɪd · peɪd", "id": "membayar", "tf": "yesterday", "ex": "Dad paid the bill yesterday.", "exId": "Ayah membayar tagihan kemarin."}, {"v1": "say", "v2": "said", "v3": "said", "type": "irregular", "ipa": "seɪ · sed · sed", "id": "berkata", "tf": "this morning", "ex": "She said hello this morning.", "exId": "Dia menyapa halo pagi ini."}, {"v1": "sell", "v2": "sold", "v3": "sold", "type": "irregular", "ipa": "sel · soʊld · soʊld", "id": "menjual", "tf": "last month", "ex": "He sold old books last month.", "exId": "Dia menjual buku lama bulan lalu."}, {"v1": "spend", "v2": "spent", "v3": "spent", "type": "irregular", "ipa": "spend · spent · spent", "id": "menghabiskan", "tf": "last Sunday", "ex": "We spent time at park last Sunday.", "exId": "Kami menghabiskan waktu di taman Minggu lalu."}, {"v1": "read", "v2": "read", "v3": "read", "type": "same3", "ipa": "riːd · red · red", "id": "membaca", "tf": "last night", "ex": "Adibah read two pages last night.", "exId": "Adibah membaca dua halaman tadi malam."}, {"v1": "cut", "v2": "cut", "v3": "cut", "type": "same3", "ipa": "kʌt · kʌt · kʌt", "id": "memotong", "tf": "this morning", "ex": "She cut the paper this morning.", "exId": "Dia memotong kertas pagi ini."}, {"v1": "put", "v2": "put", "v3": "put", "type": "same3", "ipa": "pʊt · pʊt · pʊt", "id": "meletakkan", "tf": "yesterday", "ex": "He put his bag here yesterday.", "exId": "Dia meletakkan tas di sini kemarin."}, {"v1": "hit", "v2": "hit", "v3": "hit", "type": "same3", "ipa": "hɪt · hɪt · hɪt", "id": "memukul / mengenai", "tf": "yesterday afternoon", "ex": "The ball hit the wall yesterday afternoon.", "exId": "Bola mengenai dinding kemarin sore."}, {"v1": "cost", "v2": "cost", "v3": "cost", "type": "same3", "ipa": "kɒst · kɒst · kɒst", "id": "berharga", "tf": "last week", "ex": "This book cost ten thousand last week.", "exId": "Buku ini berharga sepuluh ribu minggu lalu."}, {"v1": "play", "v2": "played", "v3": "played", "type": "regular", "ipa": "pleɪ · pleɪd · pleɪd", "id": "bermain", "tf": "yesterday afternoon", "ex": "They played football yesterday afternoon.", "exId": "Mereka bermain sepak bola kemarin sore."}, {"v1": "study", "v2": "studied", "v3": "studied", "type": "regular", "ipa": "ˈstʌdi · ˈstʌdid · ˈstʌdid", "id": "belajar", "tf": "last night", "ex": "Adibah studied together last night.", "exId": "Adibah belajar bersama tadi malam."}, {"v1": "visit", "v2": "visited", "v3": "visited", "type": "regular", "ipa": "ˈvɪzɪt · ˈvɪzɪtɪd · ˈvɪzɪtɪd", "id": "mengunjungi", "tf": "last Sunday", "ex": "We visited Grandma last Sunday.", "exId": "Kami mengunjungi Nenek Minggu lalu."}, {"v1": "help", "v2": "helped", "v3": "helped", "type": "regular", "ipa": "help · helpt · helpt", "id": "membantu", "tf": "yesterday", "ex": "I helped my dad yesterday.", "exId": "Aku membantu ayah kemarin."}, {"v1": "clean", "v2": "cleaned", "v3": "cleaned", "type": "regular", "ipa": "kliːn · kliːnd · kliːnd", "id": "membersihkan", "tf": "this morning", "ex": "She cleaned the room this morning.", "exId": "Dia membersihkan kamar pagi ini."}];
+    const TIME_EXP = [{"en": "yesterday", "id": "kemarin", "ex": "Adibah went to MI Al Hikmah yesterday.", "exId": "Adibah pergi ke MI Al Hikmah kemarin."}, {"en": "last night", "id": "tadi malam", "ex": "Adibah studied irregular verbs last night.", "exId": "Adibah belajar irregular verbs tadi malam."}, {"en": "last week", "id": "minggu lalu", "ex": "We had an English quiz last week.", "exId": "Kami ada kuis Bahasa Inggris minggu lalu."}, {"en": "last month", "id": "bulan lalu", "ex": "Adibah chose a green bag last month.", "exId": "Adibah memilih tas hijau bulan lalu."}, {"en": "last year", "id": "tahun lalu", "ex": "They built a library last year.", "exId": "Mereka membangun perpustakaan tahun lalu."}, {"en": "two days ago", "id": "dua hari yang lalu", "ex": "We saw a big bird two days ago.", "exId": "Kami melihat burung besar dua hari yang lalu."}, {"en": "this morning", "id": "pagi ini", "ex": "Adibah woke up at 4:30 this morning.", "exId": "Adibah bangun jam 04.30 pagi ini."}, {"en": "yesterday afternoon", "id": "kemarin sore", "ex": "They played football yesterday afternoon.", "exId": "Mereka bermain sepak bola kemarin sore."}];
+    const QUIZ = [{"kind": "mcq", "tag": "Verb 2", "q": "Bentuk Verb 2 dari 'go' (pergi) adalah...", "speech": "went", "opts": ["goed", "went", "gone", "going"], "ans": "went", "why": "Dalam Simple Past, 'go' berubah menjadi 'went' (go - went - gone)."}, {"kind": "order", "tag": "Susun Kata", "q": "Susun kalimat lampau yang tepat (pakai 'yesterday'):", "speech": "Adibah went to school yesterday", "words": ["Adibah", "went", "to", "school", "yesterday"], "why": "Urutan Simple Past: Subject (Adibah) + Verb 2 (went) + tempat (to school) + keterangan waktu (yesterday)."}, {"kind": "listen", "tag": "Pelafalan", "q": "Dengarkan kalimatnya, lalu pilih makna yang tepat:", "speech": "She ate fried rice this morning", "opts": ["Dia makan nasi goreng pagi ini", "Dia akan makan nasi goreng besok", "Dia sedang minum susu", "Dia membeli apel kemarin"], "ans": "Dia makan nasi goreng pagi ini", "why": "'Ate' adalah Verb 2 dari eat (makan), dan 'this morning' berarti pagi ini."}, {"kind": "mcq", "tag": "Keterangan Waktu", "q": "Mana keterangan waktu yang paling tepat untuk kalimat lampau: 'We visited Grandma ___'?", "speech": "last Sunday", "opts": ["tomorrow", "last Sunday", "next week", "right now"], "ans": "last Sunday", "why": "'Last Sunday' (Minggu lalu) menunjukkan waktu lampau, cocok dengan Verb 2 'visited'."}, {"kind": "order", "tag": "Susun Kata", "q": "Susun kalimat ini menjadi Simple Past yang benar:", "speech": "I drank warm milk last night", "words": ["I", "drank", "warm", "milk", "last night"], "why": "Gunakan 'drank' (Verb 2 dari drink) dan keterangan waktu 'last night' (tadi malam)."}, {"kind": "mcq", "tag": "Arti Verb 2", "q": "Apa arti 'bought' pada kalimat 'Father bought apples yesterday'?", "speech": "bought", "opts": ["menjual", "membeli", "membawa", "memilih"], "ans": "membeli", "why": "'Bought' adalah Verb 2 dari buy yang artinya membeli."}, {"kind": "listen", "tag": "Pelafalan", "q": "Dengarkan pelafalan berikut dan pilih Verb 2 yang terdengar:", "speech": "wrote", "opts": ["write", "wrote", "written", "writing"], "ans": "wrote", "why": "Kata yang diucapkan adalah 'wrote' (Verb 2 dari write = menulis)."}, {"kind": "order", "tag": "Susun Kata", "q": "Susun kalimat lampau dengan keterangan 'two days ago':", "speech": "We saw a bird two days ago", "words": ["We", "saw", "a bird", "two days ago"], "why": "'Saw' adalah Verb 2 dari see, dan 'two days ago' diletakkan di akhir kalimat."}, {"kind": "mcq", "tag": "Lafal Tricky", "q": "Verb 2 dari 'read' (membaca) dibaca seperti...", "speech": "red", "opts": ["reed", "red", "readed", "rode"], "ans": "red", "why": "Ejaannya tetap 'read', tetapi pelafalan Verb 2 dan Verb 3-nya berbunyi 'red'."}, {"kind": "mcq", "tag": "Keterangan Waktu", "q": "Arti 'ago' pada 'three days ago' dalam Simple Past adalah...", "speech": "three days ago", "opts": ["yang akan datang", "yang lalu", "setiap hari", "sekarang"], "ans": "yang lalu", "why": "'Ago' selalu dipakai untuk menyatakan jarak waktu yang sudah lewat (misal: two days ago)."}, {"kind": "listen", "tag": "Pelafalan", "q": "Dengarkan kalimatnya, lalu pilih jawaban yang sesuai:", "speech": "Adibah read two pages last night", "opts": ["Adibah membaca dua halaman tadi malam", "Adibah menulis dua surat kemarin", "Adibah menyanyi nasyid pagi ini", "Adibah tidur jam sembilan"], "ans": "Adibah membaca dua halaman tadi malam", "why": "'Read' (dibaca red) di sini adalah Verb 2, diikuti 'last night' (tadi malam)."}, {"kind": "order", "tag": "Susun Kata", "q": "Susun kalimat negatif Simple Past yang benar:", "speech": "She did not eat rice yesterday", "words": ["She", "did not", "eat", "rice", "yesterday"], "why": "Setelah 'did not' (didn't), kata kerja kembali ke Verb 1 ('eat'), bukan 'ate'."}, {"kind": "mcq", "tag": "V1=V2=V3", "q": "Kata kerja mana yang bentuk V1, V2, dan V3-nya sama?", "speech": "cut", "opts": ["go", "cut", "take", "sing"], "ans": "cut", "why": "'Cut - cut - cut' (memotong) memiliki bentuk yang sama di V1, V2, dan V3."}, {"kind": "mcq", "tag": "Keterangan Waktu", "q": "Kalimat mana yang memakai keterangan waktu lampau dengan benar?", "speech": "Dad drove to town yesterday", "opts": ["Dad drove to town yesterday", "Dad drove to town tomorrow", "Dad drove to town every day", "Dad drove to town next year"], "ans": "Dad drove to town yesterday", "why": "'Yesterday' (kemarin) sesuai dengan bentuk lampau 'drove'."}, {"kind": "order", "tag": "Susun Kata", "q": "Susun kalimat tanya Simple Past berikut:", "speech": "Did you buy the book yesterday", "words": ["Did", "you", "buy", "the book", "yesterday"], "why": "Kalimat tanya lampau diawali 'Did' dan memakai Verb 1 ('buy')."}, {"kind": "listen", "tag": "Pelafalan", "q": "Dengarkan kalimat ini:", "speech": "Mom gave me a book last week", "opts": ["Ibu memberiku buku minggu lalu", "Ibu membeli apel kemarin", "Ibu memasak sup pagi ini", "Ibu memaafkan temannya"], "ans": "Ibu memberiku buku minggu lalu", "why": "'Gave' adalah Verb 2 dari give (memberi), dengan keterangan 'last week' (minggu lalu)."}, {"kind": "mcq", "tag": "Verb 2", "q": "Bentuk Verb 2 dari 'teach' (mengajar) adalah...", "speech": "taught", "opts": ["teached", "taught", "teach", "tought"], "ans": "taught", "why": "'Teach' termasuk irregular verb dengan bentuk 'taught'."}, {"kind": "order", "tag": "Susun Kata", "q": "Susun kalimat tentang kegiatan pagi Adibah:", "speech": "Adibah woke up early this morning", "words": ["Adibah", "woke up", "early", "this morning"], "why": "'Woke up' adalah Verb 2 dari wake up, dan 'this morning' berarti pagi ini."}, {"kind": "mcq", "tag": "Arti Verb 2", "q": "Apa arti 'found' pada 'She found her key this morning'?", "speech": "found", "opts": ["kehilangan", "menemukan", "menyimpan", "menjual"], "ans": "menemukan", "why": "'Found' adalah Verb 2 dari find (menemukan)."}, {"kind": "listen", "tag": "Pelafalan", "q": "Dengarkan pelafalan berikut:", "speech": "We swam on last Sunday", "opts": ["Kami berenang hari Minggu lalu", "Kami berlari cepat kemarin", "Kami duduk di depan", "Kami berangkat jam enam"], "ans": "Kami berenang hari Minggu lalu", "why": "'Swam' adalah Verb 2 dari swim (berenang)."}, {"kind": "mcq", "tag": "Keterangan Waktu", "q": "Kata 'last' pada 'last night' dan 'last month' berarti...", "speech": "last night", "opts": ["lalu / yang lalu", "besok", "sedang", "jarang"], "ans": "lalu / yang lalu", "why": "'Last' digunakan untuk menyebut waktu lampau seperti last night, last week, last month, last year."}, {"kind": "order", "tag": "Susun Kata", "q": "Susun kalimat pujian untuk tim Adibah:", "speech": "Our team won last week", "words": ["Our team", "won", "last week"], "why": "'Won' adalah Verb 2 dari win (menang) dan 'last week' menandakan waktu lampau."}, {"kind": "mcq", "tag": "Verb 2", "q": "Bentuk Verb 2 dari 'forget' (lupa) adalah...", "speech": "forgot", "opts": ["forgetted", "forgot", "forgotten", "forgets"], "ans": "forgot", "why": "'Forget - forgot - forgotten' (lupa)."}, {"kind": "listen", "tag": "Pelafalan", "q": "Dengarkan kalimat ini:", "speech": "He sent a message an hour ago", "opts": ["Dia mengirim pesan satu jam lalu", "Dia membawa tas kemarin", "Dia menulis cerita tadi malam", "Dia memanggil temannya"], "ans": "Dia mengirim pesan satu jam lalu", "why": "'Sent' adalah Verb 2 dari send, dan 'an hour ago' berarti satu jam lalu."}, {"kind": "mcq", "tag": "Keterangan Waktu", "q": "Untuk menyatakan 2 hari yang lalu dalam bahasa Inggris, kita menulis...", "speech": "two days ago", "opts": ["two days before", "two days ago", "ago two days", "last two days"], "ans": "two days ago", "why": "Pola yang benar adalah angka + satuan waktu + ago (two days ago)."}, {"kind": "order", "tag": "Susun Kata", "q": "Susun kalimat tentang belajar bersama:", "speech": "Adibah studied together last night", "words": ["Adibah", "studied", "together", "last night"], "why": "'Studied' adalah bentuk lampau dari study (belajar), dengan 'last night'."}, {"kind": "mcq", "tag": "Verb 2", "q": "Bentuk Verb 2 dari 'sleep' (tidur) adalah...", "speech": "slept", "opts": ["sleeped", "slept", "slumber", "sleeping"], "ans": "slept", "why": "'Sleep - slept - slept' (tidur)."}, {"kind": "listen", "tag": "Pelafalan", "q": "Dengarkan kalimat ini:", "speech": "They played football yesterday afternoon", "opts": ["Mereka bermain sepak bola kemarin sore", "Mereka berenang Minggu lalu", "Mereka menonton kartun malam ini", "Mereka membaca buku di kelas"], "ans": "Mereka bermain sepak bola kemarin sore", "why": "'Played' adalah bentuk lampau dari play, dengan 'yesterday afternoon' (kemarin sore)."}, {"kind": "mcq", "tag": "V1=V2=V3", "q": "Kata kerja mana yang berarti 'berharga' dan V1=V2=V3?", "speech": "cost", "opts": ["put", "cut", "cost", "hit"], "ans": "cost", "why": "'Cost - cost - cost' berarti berharga/memakan biaya."}, {"kind": "order", "tag": "Susun Kata", "q": "Susun kalimat penutup latihan Adibah:", "speech": "Adibah felt happy today", "words": ["Adibah", "felt", "happy", "today"], "why": "'Felt' adalah Verb 2 dari feel (merasa), menunjukkan perasaan yang sudah dialami."}];
+
+    let deferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; });
+    async function installPromptOrGuide() {
+      if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; return; }
+      const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      alert(isIOS
+        ? "Di Safari iPhone: ketuk ikon Share lalu pilih Add to Home Screen."
+        : "Di Chrome HP: ketuk menu titik tiga (⋮) lalu pilih Install app / Add to Home screen.");
+    }
+
+    let state = {
+      xp: Number(localStorage.getItem("adilingo1_xp") || 0),
+      streak: Number(localStorage.getItem("adilingo1_streak") || 0),
+      filter: "all",
+      verbIdx: 0,
+      quizIdx: 0,
+      answered: false,
+      scoreCount: 0,
+      orderPicked: [],
+      finishedQuiz: false
+    };
+
+    function saveStats() {
+      localStorage.setItem("adilingo1_xp", state.xp);
+      localStorage.setItem("adilingo1_streak", state.streak);
+      renderStats();
+    }
+    function renderStats() {
+      document.getElementById("xpCount").textContent = state.xp;
+      document.getElementById("streakCount").textContent = state.streak;
+      const pct = Math.min(100, Math.round((state.scoreCount / QUIZ.length) * 100));
+      document.getElementById("progressBar").style.width = pct + "%";
+    }
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = 0.85;
+      window.speechSynthesis.speak(u);
+    }
+
+    // Instrumen musik WebAudio saat reward muncul
+    function playRewardFanfare(tier) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const notes = tier === "gold"
+          ? [523.25, 659.25, 783.99, 1046.5]
+          : tier === "silver"
+          ? [440, 554.37, 659.25, 880]
+          : [392, 493.88, 587.33];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.value = freq;
+          const t0 = ctx.currentTime + idx * 0.14;
+          gain.gain.setValueAtTime(0.001, t0);
+          gain.gain.exponentialRampToValueAtTime(0.16, t0 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.36);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + 0.38);
+        });
+      } catch (e) {}
+    }
+
+    function getFilteredVerbs() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const list = VERBS.filter(v => {
+        const okType = state.filter === "all" ? true : v.type === state.filter;
+        const okQ = !q || v.v1.includes(q) || v.v2.includes(q) || v.v3.includes(q) || v.id.toLowerCase().includes(q) || v.tf.toLowerCase().includes(q);
+        return okType && okQ;
+      });
+      return list.length ? list : [VERBS[0]];
+    }
+
+    function setFilter(f, el) {
+      state.filter = f;
+      state.verbIdx = 0;
+      document.querySelectorAll(".chips .chip").forEach(c => c.classList.remove("active"));
+      el.classList.add("active");
+      renderSingleVerb();
+    }
+    function onSearch() { state.verbIdx = 0; renderSingleVerb(); }
+
+    function renderSingleVerb() {
+      const list = getFilteredVerbs();
+      const idx = ((state.verbIdx % list.length) + list.length) % list.length;
+      const v = list[idx];
+      const label = v.type === "regular" ? "Regular" : (v.type === "same3" ? "V1=V2=V3" : "Irregular");
+      document.getElementById("singleVerbCard").innerHTML = `
+        <div>
+          <div class="verb-top">
+            <span class="tag ${v.type === 'regular' ? 'reg' : ''}">${label}</span>
+            <span class="time-badge">🕒 ${v.tf}</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:4px;">Kartu ${idx + 1} dari ${list.length}</div>
+          <div class="v-forms">
+            <div class="v-box"><small>V1</small><strong>${v.v1}</strong></div>
+            <div class="v-box highlight"><small>V2 (Past)</small><strong>${v.v2}</strong></div>
+            <div class="v-box"><small>V3</small><strong>${v.v3}</strong></div>
+          </div>
+          <div class="ipa">🔊 ${v.ipa}</div>
+          <div class="meaning">Artinya: ${v.id}</div>
+          <div class="example">"${v.ex}"<em>${v.exId}</em></div>
+          <div class="row-btns">
+            <button class="btn btn-green" onclick="speak('${v.v1}, ${v.v2}, ${v.v3}'); addXp(5);">🔊 V1-V2-V3</button>
+            <button class="btn btn-outline" onclick="speak('${v.ex.replace(/'/g, "\'")}'); addXp(5);">🗣️ Kalimat</button>
+          </div>
+        </div>
+        <div class="nav-step-row">
+          <button class="btn btn-outline" onclick="prevVerb()">← Sebelumnya</button>
+          <button class="btn btn-green" onclick="nextVerb()">Next →</button>
+        </div>
+      `;
+    }
+
+    function prevVerb() { state.verbIdx -= 1; renderSingleVerb(); }
+    function nextVerb() { state.verbIdx += 1; renderSingleVerb(); }
+    function addXp(n) { state.xp += n; saveStats(); }
+
+    function renderTimeGuide() {
+      document.getElementById("timeList").innerHTML = TIME_EXP.map(t => `
+        <div class="time-card">
+          <strong>${t.en}</strong><span>${t.id}</span>
+          <em>"${t.ex}"</em>
+          <small>${t.exId}</small>
+        </div>
+      `).join("");
+    }
+
+    function renderQuiz() {
+      const card = document.getElementById("quizCard");
+      if (state.finishedQuiz) {
+        const finalScore = Math.round((state.scoreCount / QUIZ.length) * 100);
+        const tier = finalScore >= 85 ? "gold" : (finalScore >= 65 ? "silver" : "bronze");
+        const icon = tier === "gold" ? "🏆" : (tier === "silver" ? "🌟" : "🌱");
+        const title = tier === "gold" ? "Juara Adilingo1!" : (tier === "silver" ? "Hebat Sekali, Adibah!" : "Terus Berlatih, Adibah!");
+        const msg = tier === "gold"
+          ? "Luar biasa! Penguasaan Verb 2 dan keterangan waktu lampau Adibah sangat mantap."
+          : (tier === "silver" ? "Bagus! Sedikit lagi menuju nilai sempurna di MI Al Hikmah." : "Jangan menyerah! Ulangi kartu verb & keterangan waktu lalu coba lagi.");
+        card.innerHTML = `
+          <div class="reward-box">
+            <div class="reward-badge" onclick="playRewardFanfare('${tier}')">${icon}</div>
+            <div style="font-size:12px;font-weight:800;color:var(--muted);">NILAI AKHIR · ${state.scoreCount}/${QUIZ.length} BENAR</div>
+            <div class="score-big">${finalScore}</div>
+            <h2 style="margin:0 0 6px;color:var(--green-dark);">${title}</h2>
+            <p style="margin:0 0 14px;font-size:13.5px;color:var(--muted);line-height:1.45;">${msg}</p>
+            <button class="btn btn-green" onclick="playRewardFanfare('${tier}')">🎵 Putar Ulang Musik Reward</button>
+            <button class="btn btn-outline" style="margin-top:9px;" onclick="restartQuiz()">Ulangi 30 Soal</button>
+          </div>
+        `;
+        playRewardFanfare(tier);
+        return;
+      }
+
+      const item = QUIZ[state.quizIdx];
+      state.answered = false;
+      state.orderPicked = [];
+
+      let bodyHtml = "";
+      if (item.kind === "order") {
+        bodyHtml = `
+          <div class="sentence-slot" id="orderSlot"></div>
+          <div class="word-bank" id="orderBank"></div>
+          <div class="row-btns">
+            <button class="btn btn-outline" onclick="clearOrder()">Reset Kata</button>
+            <button class="btn btn-green" id="checkOrderBtn" onclick="checkOrder()">Periksa Jawaban</button>
+          </div>
+        `;
+      } else {
+        bodyHtml = `<div class="options" id="quizOptions"></div>`;
+      }
+
+      card.innerHTML = `
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="tag">${item.tag}</span>
+            <span style="font-size:12px;color:var(--muted);font-weight:800;">Soal ${state.quizIdx + 1}/${QUIZ.length}</span>
+          </div>
+          <div class="q-prompt">${item.q}</div>
+          <button class="btn btn-green" style="margin-bottom:11px;" onclick="speak('${item.speech.replace(/'/g, "\'")}')">🔊 Dengarkan Pelafalan</button>
+          ${bodyHtml}
+          <div class="feedback" id="quizFeedback"></div>
+        </div>
+        <button class="btn btn-green" id="nextQuizBtn" style="margin-top:12px;display:none;" onclick="nextQuiz()">
+          ${state.quizIdx + 1 === QUIZ.length ? "Lihat Nilai Akhir & Reward 🏆" : "Next Soal →"}
+        </button>
+      `;
+
+      if (item.kind === "order") {
+        renderOrderBank(item);
+      } else {
+        const optWrap = document.getElementById("quizOptions");
+        item.opts.forEach(opt => {
+          const btn = document.createElement("button");
+          btn.className = "opt";
+          btn.textContent = opt;
+          btn.onclick = () => checkMcq(btn, opt, item);
+          optWrap.appendChild(btn);
+        });
+      }
+    }
+
+    function renderOrderBank(item) {
+      const slot = document.getElementById("orderSlot");
+      const bank = document.getElementById("orderBank");
+      slot.innerHTML = state.orderPicked.length
+        ? state.orderPicked.map((w, i) => `<button class="word-chip" onclick="removeOrderWord(${i})">${w}</button>`).join("")
+        : `<span style="font-size:12px;color:var(--muted);">Ketuk kata di bawah untuk menyusun kalimat...</span>`;
+      const usedCounts = {};
+      state.orderPicked.forEach(w => { usedCounts[w] = (usedCounts[w] || 0) + 1; });
+      const seenCounts = {};
+      bank.innerHTML = item.words.map(w => {
+        seenCounts[w] = (seenCounts[w] || 0) + 1;
+        const isUsed = seenCounts[w] <= (usedCounts[w] || 0);
+        return `<button class="word-chip ${isUsed ? 'used' : ''}" onclick="pickOrderWord('${w.replace(/'/g, "\'")}')">${w}</button>`;
+      }).join("");
+    }
+    function pickOrderWord(w) { if (state.answered) return; state.orderPicked.push(w); renderOrderBank(QUIZ[state.quizIdx]); }
+    function removeOrderWord(i) { if (state.answered) return; state.orderPicked.splice(i, 1); renderOrderBank(QUIZ[state.quizIdx]); }
+    function clearOrder() { if (state.answered) return; state.orderPicked = []; renderOrderBank(QUIZ[state.quizIdx]); }
+
+    function checkOrder() {
+      if (state.answered) return;
+      const item = QUIZ[state.quizIdx];
+      const attempt = state.orderPicked.join(" ").toLowerCase();
+      const target = item.speech.toLowerCase();
+      finishQuestion(attempt === target, item, "Jawaban tepat: " + item.speech);
+    }
+
+    function checkMcq(btn, opt, item) {
+      if (state.answered) return;
+      const ok = opt === item.ans;
+      document.querySelectorAll(".opt").forEach(o => {
+        if (o.textContent === item.ans) o.classList.add("correct");
+      });
+      if (!ok) btn.classList.add("wrong");
+      finishQuestion(ok, item, "Jawaban tepat: " + item.ans);
+    }
+
+    function finishQuestion(ok, item, correctLabel) {
+      state.answered = true;
+      const fb = document.getElementById("quizFeedback");
+      fb.style.display = "block";
+      if (ok) {
+        state.scoreCount += 1;
+        state.streak += 1;
+        state.xp += 15;
+        saveStats();
+        fb.className = "feedback show ok";
+        fb.innerHTML = `✅ MasyaAllah, benar! (+15 XP)<br>${item.why}`;
+        speak(item.speech);
+      } else {
+        state.streak = 0;
+        saveStats();
+        fb.className = "feedback show no";
+        fb.innerHTML = `❌ Belum tepat (${correctLabel}).<br>${item.why}`;
+      }
+      document.getElementById("nextQuizBtn").style.display = "block";
+    }
+
+    function nextQuiz() {
+      if (state.quizIdx + 1 >= QUIZ.length) {
+        state.finishedQuiz = true;
+      } else {
+        state.quizIdx += 1;
+      }
+      renderQuiz();
+    }
+
+    function restartQuiz() {
+      state.quizIdx = 0;
+      state.scoreCount = 0;
+      state.finishedQuiz = false;
+      renderStats();
+      renderQuiz();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("view-" + tab).classList.add("active");
+      document.getElementById("nav-" + tab).classList.add("active");
+      if (tab === "learn") renderSingleVerb();
+      if (tab === "quiz") renderQuiz();
+      if (tab === "time") renderTimeGuide();
+    }
+
+    renderStats();
+    renderSingleVerb();
+    renderTimeGuide();
+    renderQuiz();
+  </script>
+</body>
+</html>
